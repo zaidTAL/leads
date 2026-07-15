@@ -1,0 +1,77 @@
+# SYSTEM ARCHITECTURE & CODEBASE INSTRUCTIONS: THE GAP-HUNTER COLD GEN ENGINE
+
+You are an expert Principal Full-Stack Software Engineer and Security Specialist. Your task is to build a complete, production-grade Lead Generation and AI Triage software application. Follow the architecture, flow constraints, and security measures detailed below.
+
+---
+
+## 1. TECH STACK SPECIFICATIONS
+*   **Frontend**: React.js (Vite environment), Tailwind CSS for responsive and modern UI styling.
+*   **Backend**: Node.js with Express.js framework.
+*   **Database**: MongoDB (via Mongoose ODM) to handle systemic lead configurations and logs.
+*   **Scraping & Automation**: Puppeteer-Extra with Puppeteer-Extra-Plugin-Stealth.
+*   **AI Engine API**: OpenRouter Client API utilizing a high-context, stable free tier model (e.g., `google/gemma-2-9b-it:free` or `meta-llama/llama-3-8b-instruct:free`) optimized for handling structured JSON outputs without aggressive rate limits.
+
+---
+
+## 2. PRODUCTION SECURITY MEASURES (BACKEND ENFORCED)
+Implement the following security layers explicitly across the Express API pipeline:
+1.  **Helmet Configuration**: Initialize `helmet()` to secure HTTP headers, explicitly setting content security policies (CSP).
+2.  **XSS Prevention**: Sanitize all incoming request payloads (`req.body`, `req.query`, `req.params`) against cross-site scripting vulnerabilities.
+3.  **Database Sanitization**: Use `express-mongo-sanitize` to prevent MongoDB operator injection attacks.
+4.  **Rate Limiting**: Apply `express-rate-limit` to the main scraping endpoint, restricting requests to 5 hits per hour per IP to prevent system abuse and IP burnout.
+
+---
+
+## 3. UI/UX FUNCTIONAL FLOW (FRONTEND)
+Create a single-page clean dashboard layout with a multi-step cascading form:
+1.  **Field 1 (Text Field)**: Target Niche input (e.g., "dentist", "plumber").
+2.  **Field 2 (Country Dropdown with Text Search)**: Users can search and select a country.
+3.  **Field 3 (State/City Dropdown - Conditional)**: Populates *only* after Field 2 is selected. (If Country is 'Pakistan', options must be 'Karachi', 'Lahore', 'Islamabad', 'Peshawar'. If Country is 'USA', options must be 'NY', 'Delaware', 'SD', 'ND', etc.).
+4.  **Field 4 (Area/Neighborhood Dropdown - Conditional)**: Populates *only* after Field 3 is selected. (If City is 'Karachi', options must show localized neighborhoods like 'Gulshan-e-Iqbal', 'Gulistan-e-Jouhar', 'Malir', 'Clifton', etc.).
+5.  **Submission & State Management**: On submit, send a `POST /api/v1/scrape` request with this precise layout payload. Display an elegant loading state with real-time status updates (e.g., "Extracting Raw Profiles...", "AI Vetting Gaps...", "Generating Lead Files...").
+
+---
+
+## 4. BACKEND SCRAPER ROUTINE WITH EXTRACATION RESTRICTION
+Upon receiving the payload, execute a Puppeteer script:
+1.  **Search Parameter Construction**: Target query format must be: `[Niche] in [Area], [City], [Country]`.
+2.  **Target Volume**: Attempt to load and parse up to 100-200 business entries by auto-scrolling the listing viewports.
+3.  **Communication Filtering Constraint**: Analyze raw elements or navigate to the profile’s scraped target website. **Discard the lead immediately** unless it has at least ONE valid communication channel extracted from the following list: Facebook URL, Instagram URL, LinkedIn URL, or Email address. If none are found, do not pass it to the AI tier.
+4.  **Data Structuring**: Compile the matching profiles into an array of objects containing: Name, Website, GMB profile link, Phone Number, Ratings/Reviews Count, and raw text/social anchors extracted.
+
+---
+
+## 5. AI TRIAGE ENGINE & FILE GENERATION SPECIFICATION
+Pass the filtered raw lead array to the OpenRouter AI engine in optimized parallelized batches (or a robust asynchronous loop):
+
+1.  **AI System Prompt Goal**: Analyze the reputation score and structural data of each business. Identify severe market gaps (e.g., bad or stagnant Google review metrics, complete lack of website, dead social footprints, or missing automated booking integrations). Drop profiles that exhibit zero exploitable business weaknesses.
+2.  **Output Folder Structure**:
+    *   Create a base root folder named `/JsonData`.
+3.  **Daily JSON Aggregation**:
+    *   Save all verified "Severe Gap" leads processed on the current day into a single JSON file. The filename format must be the current execution date: `JsonData/DD-MM-YYYY.json` (e.g., `15-07-2026.json`). 
+    *   If the file already exists for that date, cleanly append or merge the new objects into the file array without corrupting the structural JSON syntax.
+    *   Each object inside this JSON must strictly map: `name`, `location`, `website`, `gmbLink`, `ratingsCount`, `reviewsAverage`, `phone`, `email`, `facebook`, `instagram`, `tiktok`, `linkedin`, `identifiedGaps` (Array).
+4.  **Individual Pitch Text Files**:
+    *   For every individual business confirmed to have a gap, simultaneously generate a clean `.txt` file inside a subdirectory `/JsonData/Pitches-DD-MM-YYYY/`.
+    *   The file name must match the lead’s business or contact name (e.g., `Alex_Dental_Clinic.txt`).
+    *   The file internal layout must strictly match the following copy-paste ready schema:
+        ```text
+        ============================================================
+        BUSINESS NAME: [Insert Business Name]
+        DATE IDENTIFIED: DD/MM/YYYY
+        EMAIL: [Insert Email or 'N/A']
+        FACEBOOK LINK: [Insert Link or 'N/A']
+        INSTAGRAM LINK: [Insert Link or 'N/A']
+        LINKEDIN LINK: [Insert Link or 'N/A']
+        ------------------------------------------------------------
+        COLD MESSAGE PITCH:
+        [Insert a hyper-personalized, punchy, cold outbound message written by the AI targeting their specific identified business gap. The tone must be conversational, value-driven, completely devoid of corporate buzzwords, and end with a clear outcome-focused call to action.]
+        ============================================================
+        ```
+
+---
+
+## 6. ERROR HANDLING & RESILIENCY
+*   Wrap Puppeteer actions inside explicit try-catch blocks to guarantee browser instances close securely even if selector configurations fail.
+*   Gracefully parse OpenRouter JSON outputs via structural validation tests to catch and fix irregular syntax breaks from the AI.
+*   Enforce structured execution paths, clean directory separations, modular routing setups, and code optimization. Build out the complete, functional code without using dummy mock placeholders.

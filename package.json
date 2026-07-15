@@ -1,0 +1,14 @@
+{
+  "name": "lead-generation-tool",
+  "version": "1.0.0",
+  "description": "Gap-Hunter Lead Generation and AI Triage System",
+  "scripts": {
+    "install-all": "npm.cmd install --prefix backend && npm.cmd install --prefix frontend",
+    "dev": "concurrently \"npm.cmd run dev --prefix backend\" \"npm.cmd run dev --prefix frontend\"",
+    "backend": "npm.cmd run dev --prefix backend",
+    "frontend": "npm.cmd run dev --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
